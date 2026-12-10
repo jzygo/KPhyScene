@@ -255,7 +255,7 @@ for (const button of all("[data-result]")) {
   });
 }
 
-/* Native dialogs keep keyboard focus with the active film, diagram, or abstract. */
+/* Native dialogs keep keyboard focus with the active film or diagram. */
 const filmDialog = one("#film-dialog");
 const film = one("#film-player");
 

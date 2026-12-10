@@ -30,7 +30,7 @@
       <a class="brand" href="#top" aria-label="KPhyScene home"><svg class="icon brand-mark" aria-hidden="true"><use href="assets/icons.svg#mark"></use></svg><span>KPhyScene</span></a>
       <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg></button>
       <nav id="navigation" class="navigation" aria-label="Main navigation">
-        <a href="#scenes">Scenes</a><a href="#method">Method</a><a href="#results">Results</a><a href="#datasets">Datasets</a>
+        <a href="#abstract">Abstract</a><a href="#scenes">Scenes</a><a href="#method">Method</a><a href="#results">Results</a><a href="#datasets">Datasets</a>
         <a class="resource-nav" href="#resources"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#layers"></use></svg>Resources</a>
       </nav>
     </div>
@@ -61,6 +61,18 @@
             <div><strong id="joint-name"></strong><span id="joint-type"></span></div>
             <button class="icon-button joint-close" type="button" aria-label="Close joint detail"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract" class="abstract-section" aria-labelledby="abstract-title">
+      <div class="wrap abstract-layout">
+        <h2 id="abstract-title">Abstract</h2>
+        <div class="abstract-body">
+          <p>Flexible reconstruction and generation of high-fidelity 3D scenes that support fine-grained interaction are becoming increasingly important for embodied intelligence. Existing methods for assembled scene generation mostly treat each object as a single rigid body. Limited geometric quality in their generated meshes degrades downstream part segmentation and kinematic inference, while dataset biases lead existing articulation models to predict spurious joints for rigid objects.</p>
+          <p>We present <strong>KPhyScene</strong>, a framework that generates assembled 3D scenes with joint-level kinematic annotations from indoor scene images and camera parameters. Its core idea is to improve generated geometry for downstream articulation inference, redesign part segmentation, and integrate topology and geometric priors into joint decoding.</p>
+          <p>First, KPhyScene decouples global translation from local rotation and scale, and incorporates multi-view visual and 3D geometric conditions to improve layout accuracy and object geometry. Optimization under physical constraints further improves simulation stability. Second, we introduce a topology-driven part segmentation paradigm based on a geodesic graph neural network, and inject topological information into articulation generation to improve movable-part segmentation and kinematic parameter prediction. Third, we introduce a large-scale dataset comprising 136,232 distinct objects with complete kinematic annotations and approximately 20,000 interactive scenes.</p>
+          <p>Experiments demonstrate that KPhyScene outperforms existing open-source baselines across scene generation, part segmentation, and articulation inference. Our code and datasets will be publicly released to provide an effective and open baseline for interactive 3D scene generation.</p>
         </div>
       </div>
     </section>
@@ -105,7 +117,7 @@
         <div class="section-heading method-heading">
           <h2 id="method-title">From images to <em>joints</em></h2>
           <div class="heading-actions">
-            <button class="text-action" type="button" data-open="abstract-dialog"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg>Read abstract</button>
+            <a class="text-action" href="#abstract"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg>Read abstract</a>
             <a class="text-action" href="assets/images/pipeline.webp" data-open="diagram-dialog"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#expand"></use></svg>View diagram</a>
           </div>
         </div>
@@ -228,15 +240,6 @@
   <dialog id="diagram-dialog" class="diagram-dialog" aria-labelledby="diagram-title">
     <div class="dialog-bar"><h2 id="diagram-title">Method diagram</h2><button type="button" class="dialog-close icon-button" aria-label="Close diagram"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button></div>
     <a href="assets/images/pipeline.webp" target="_blank" rel="noopener" aria-label="Open the full-resolution method diagram"><img src="assets/images/pipeline.webp" width="2000" height="816" loading="lazy" alt="Pipeline from image observations to object localization, mesh generation, part segmentation, kinematic decoding, and physical scene assembly."></a>
-  </dialog>
-  <dialog id="abstract-dialog" class="abstract-dialog" aria-labelledby="abstract-title">
-    <div class="dialog-bar"><h2 id="abstract-title">Abstract</h2><button type="button" class="dialog-close icon-button" aria-label="Close abstract"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button></div>
-    <div class="abstract-body">
-      <p>Flexible reconstruction and generation of high-fidelity 3D scenes that support fine-grained interaction are becoming increasingly important for embodied intelligence. Existing methods for assembled scene generation mostly treat each object as a single rigid body. Limited geometric quality in their generated meshes degrades downstream part segmentation and kinematic inference, while dataset biases lead existing articulation models to predict spurious joints for rigid objects.</p>
-      <p>We present KPhyScene, a framework that generates assembled 3D scenes with joint-level kinematic annotations from indoor scene images and camera parameters. Its core idea is to improve generated geometry for downstream articulation inference, redesign part segmentation, and integrate topology and geometric priors into joint decoding.</p>
-      <p>First, KPhyScene decouples global translation from local rotation and scale, and incorporates multi-view visual and 3D geometric conditions to improve layout accuracy and object geometry. Optimization under physical constraints further improves simulation stability. Second, we introduce a topology-driven part segmentation paradigm based on a geodesic graph neural network, and inject topological information into articulation generation to improve movable-part segmentation and kinematic parameter prediction. Third, we introduce a large-scale dataset comprising 136,232 distinct objects with complete kinematic annotations and approximately 20,000 interactive scenes.</p>
-      <p>Experiments demonstrate that KPhyScene outperforms existing open-source baselines across scene generation, part segmentation, and articulation inference. Our code and datasets will be publicly released to provide an effective and open baseline for interactive 3D scene generation.</p>
-    </div>
   </dialog>
 </body>
 </html>
