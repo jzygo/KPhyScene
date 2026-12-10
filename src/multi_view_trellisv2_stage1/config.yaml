@@ -1,0 +1,59 @@
+paths:
+  front3d_render_root: /data2/jizy/phys_world_data_2/3D_FRONT/3D-FRONT-RENDER
+  front3d_scene_root: /data2/jizy/phys_world_data_2/3D_FRONT/3D-FRONT-SCENE
+  front3d_test_room_ids: /data2/jizy/phys_world_data_2/3D_FRONT/midi_test_room_ids.json
+  staging_root: /data2/jizy/phys_world_data_2/prepare_scenes/.staging/derived_new_camera
+  art_view_analysis_cache_dir: /data/jizy/phys_world_outputs/multi_view_trellisv2_stage2_joint_decoder/cache/view_analysis
+  # dtt_checkpoint: /data/jizy/phys_world_outputs/depth_to_translation_v2/checkpoint_00050000.pt
+  dtt_checkpoint: /data/jizy/phys_world_outputs/depth_to_translation_v2_multi_view/checkpoint_00054500.pt
+  dino_checkpoint: /home/jizy/project/phys_world/checkpoints/DINOv3
+  da3_checkpoint: /home/jizy/project/phys_world/checkpoints/DepthAnything3/DA3NESTED-GIANT-LARGE-1.1
+  vecsetx_checkpoint: /home/jizy/project/phys_world/checkpoints/VecSetX/weights/checkpoint-110.pth
+  trellis_root: /home/jizy/project/phys_world/checkpoints/TRELLISv2
+  trellis_flow: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/ss_flow_img_dit_1_3B_64_bf16.safetensors
+  trellis_encoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLIS-image-large/ckpts/ss_enc_conv3d_16l8_fp16.safetensors
+  trellis_decoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16.safetensors
+  output_dir: /data/jizy/phys_world_outputs/multi_view_trellis_stage1_new_v4_multi_view
+data:
+  front3d_probability: 0.0
+  subsets: [process, art]
+  view_buckets: [1, 2, 4, 8, 16]
+  image_size: 512
+  max_objects: 64
+  points_per_view: 4096
+  mesh_points: 32768
+  voxel_resolution: 64
+  latent_resolution: 16
+  local_partial_bound: 0.33
+  local_clip_bound: 0.5
+  min_points: 32
+  workers: 4
+  cache_art_scene_geometry: true
+  depth_source: da3 
+  da3_head_chunk_size: 2
+  depth_noise_std: 0.002
+  free_space_margin: 0.1
+model:
+  source_partial_weight: 0.8
+  flow_sigma_min: 1.0e-5
+  dino_feature_dim: 1024
+  dino_aggregate_dim: 128
+  dino_mlp_hidden: 256
+  grid_size: 16
+  condition_dim: 1024
+  denoise_steps: 50
+  gradient_checkpointing: true
+train:
+  resume: null
+  seed: 831
+  max_steps: 100000
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  warmup_steps: 100
+  gradient_clip: 1.0
+  precision: bf16
+  device: auto
+  eval_front3d_probability: 0.0
+  eval_every: 500
+  save_every: 500
+  log_every: 10

@@ -1,0 +1,87 @@
+# Direct UnifiedArticulation100K loading. ia and gen_mesh never participate.
+exp_name: new-particulate
+output_dir: /data/jizy/phys_world_outputs/new_particulate
+
+dataset_args:
+  dataset_type: UnifiedArticulationDataset
+  num_points: 2048
+  num_cached_points: 40000
+  normalize_points: true
+  compute_feat_on_the_fly: true
+  sharp_point_ratio: 0.5
+  resting_state_prob: 0.25
+  max_parts: 16
+  normal_dropout_rate: 0.3
+  use_augmentation: true
+  random_scale: [0.95, 1.05]
+  random_translation_std: 0.02
+  random_rotation_deg_std: 0
+  validation_fraction: 0.1
+  split_seed: 93
+  balanced_source_motion: true
+  motion_probabilities: [0.15, 0.15, 0.7]
+  sources: [cached, physxnet, Compat200, PartNeXt, hy3d, synthetic_furniture, PartNetMobility]
+  datasets:
+    - root: /data2/jizy/phys_world_data_2/joint_data/UnifiedArticulation100K
+      sampling_rate: 1.0
+
+batch_size: 2
+num_workers: 8
+samples_per_epoch: 102400
+learning_rate: 5.0e-7
+scale_lr: true
+lr_warmup_steps: 1000
+adam_beta1: 0.9
+adam_beta2: 0.999
+adam_weight_decay: 0.01
+adam_epsilon: 1.0e-8
+max_train_steps: 100000
+max_grad_norm: 1.0
+gradient_accumulation_steps: 8
+
+encoder_type: v3  # v3 or partfield
+encoder_model_overrides:
+  query_chunk_size: 4096
+  gradient_checkpointing: false
+
+model_type: B
+model_input_dim: 448
+model_dropout: 0.1
+model_use_normals: true
+model_max_parts: 16
+model_use_part_id_embedding: true
+model_use_raw_coords: true
+model_use_point_features_for_motion_decoding: false
+model_num_mask_hypotheses: 1
+model_motion_representation: per_point_closest
+
+loss_weight_point_mask: 1.0
+loss_weight_dice: 1.0
+loss_weight_motion_hierarchy: 1.0
+loss_weight_part_motion_classification: 1.0
+loss_weight_part_motion_axis_revolute: 1.0
+loss_weight_part_motion_axis_prismatic: 1.0
+loss_weight_part_motion_range_revolute: 0.1
+loss_weight_part_motion_range_prismatic: 1.0
+loss_weight_point_closest_point_on_axis: 1.0
+
+log_interval: 5
+ckpt_interval: 500
+seed: 42
+logger_type: none
+resume_from_checkpoint: null
+pat_graph:
+  enabled: false
+  after_layers: [2, 4]
+  num_anchors: 512
+  hidden_dim: 256
+  num_heads: 8
+  chunk_size: 4096
+  geometry_threads: 1
+  curvature_strength: 3.0
+  train_point_counts: [2048, 4096]
+  train_point_probabilities: [0.75, 0.25]
+  checkpoint_point_ffn_4096: false
+# This final_model reached step 1610 (metrics.jsonl and scheduler.bin), beyond checkpoint-0001000.
+init_checkpoint: /data/jizy/phys_world_outputs/particulate/new_train/particulate-unified-balanced-B_2026-11-07T03-22-31/final_model/model.pt
+encoder_checkpoint: /data/jizy/phys_world_outputs/point_part_segmentationv3/checkpoint_00005000.pt

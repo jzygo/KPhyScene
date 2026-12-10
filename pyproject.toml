@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kphyscene"
+version = "0.1.0"
+description = "Kinematics-aware physical 3D scene generation and assembly from images"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.23",
+  "Pillow>=9",
+  "PyYAML>=6",
+  "scipy>=1.10",
+  "torch>=2.0",
+  "trimesh>=4.0",
+  "tqdm>=4.64",
+]
+
+[project.optional-dependencies]
+segvggt = [
+  "einops",
+  "huggingface_hub>=0.34,<1.0",
+  "hydra-core",
+  "numpy==1.26.1",
+  "omegaconf",
+  "timm",
+  "torch>=2.1",
+  "torchvision",
+  "transformers>=4.57.2",
+]
+video = ["opencv-python>=4.8"]
+dev = ["pytest>=7"]
+joint-decoder = ["matplotlib>=3.6", "open3d>=0.19", "safetensors>=0.4", "networkx>=3", "pybind11>=2.10"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+joint_decoder = ["configs/*.yaml", "run_train_unified.sh", "run_inference.sh", "README.md", "requirements.txt"]
+"joint_decoder.PartField" = ["configs/final/*.yaml"]
+"joint_decoder.particulate.part_segmentation_v3" = ["native.cpp", "LICENSE.VecSetX"]
+"joint_decoder.particulate.pat_graph" = ["native.cpp"]
+pipeline = ["configs/*.yaml", "rendering/nvidia_egl_icd.json", "scripts/*.sh", "README.md", "docs/*.md"]
+multi_view_trellisv2_common = ["split/*.txt"]
+multi_view_trellisv2_stage1 = ["config.yaml"]
+ft_d3_mini = ["config.yaml", "requirements.txt", "README.md"]
+multi_view_trellisv2_stage2_joint_decoder = ["config.yaml", "run.sh", "README.md"]
+"multi_view_trellisv2_stage2_joint_decoder.stage1" = ["config.yaml"]
+"multi_view_trellisv2_stage2_joint_decoder.stage2" = ["config.yaml", "native_bvh.cpp", "axis_geometry_normalization.json", "resume_axis_geometry_2000.yaml", "resume_position_geometry_4000.yaml", "postprocessing_policy.json"]
+"multi_view_trellisv2_stage2_joint_decoder.part_segmentation_v3" = ["config.yaml", "run.sh", "README.md", "native.cpp", "LICENSE.VecSetX"]

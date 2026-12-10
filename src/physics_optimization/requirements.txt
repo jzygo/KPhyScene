@@ -1,0 +1,11 @@
+# Reuse Torch 2.7.1+cu128 / torchvision from the existing fire3d environment.
+# Install into physics_optimization/.venv; keep the shared training environment unchanged.
+transformers==5.17.0
+peft==0.21.0
+huggingface-hub>=1.5,<2
+safetensors>=0.8
+trimesh>=4.12
+scipy>=1.10
+rtree>=1.4
+fast-simplification>=0.1
+open3d>=0.19

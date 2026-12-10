@@ -1,0 +1,61 @@
+本轮 v2 优化的复现说明
+
+代码：/home/jizy/project/phys_world/checkpoints/Particulate/vis/v2_optimization
+结果：/data/jizy/phys_world_outputs/particulate/v2_optimization
+Python：/home/jizy/anaconda3/envs/env/bin/python
+初始权重：/data/jizy/phys_world_outputs/point_part_segmentationv2/checkpoint_00011000.pt
+
+最终保留的改动
+保持原网络、16维输出和输入归一化，只训练 part_decoder_cross_attn 与
+part_to_outputs，共4,215,824个参数。共享主干和SDF状态与11000逐元素一致。
+将原来的同部件(1-cos)^2、异部件cos^2目标，替换成一个按部件均衡的
+相对对比目标；没有叠加辅助损失、局部支路或额外推理模块。
+
+令z为单位特征，P(i)为同部件且不含i的点集合，n_c^(-i)为排除i后部件c
+的候选点数。每个有效anchor的损失是：
+  tau * logsumexp_{j != i}( dot(z_i,z_j)/tau - log(n_{class(j)}^(-i)) )
+    - mean_{j in P(i)} dot(z_i,z_j)
+先对各部件内anchor平均，再对部件平均；tau=0.2。
+沿用原来的每部件最多128点、整物体最多2048点的采样预算。
+与原损失控制使用相同的物体次序、旋转、FPS和损失采样种子。
+
+复现所选200步模型（选择一个空闲GPU；输出目录使用新名称）：
+CUDA_VISIBLE_DEVICES=3 /home/jizy/anaconda3/envs/env/bin/python \
+  /home/jizy/project/phys_world/checkpoints/Particulate/vis/v2_optimization/train_experiment.py \
+  --base-checkpoint /data/jizy/phys_world_outputs/point_part_segmentationv2/checkpoint_00011000.pt \
+  --data /data/jizy/phys_world_outputs/particulate/v2_optimization/data/manifest.json \
+  --output /data/jizy/phys_world_outputs/particulate/v2_optimization/reproduce_contrast200 \
+  --variant baseline --train-mode head --loss contrast --temperature 0.2 \
+  --steps 200 --batch-size 2 --lr 2e-5 --seed 173 --eval-at 100 200
+
+训练使用AdamW、weight_decay=0.01、20步warmup、梯度裁剪5，BF16前向。
+随机旋转后根据完整原网格顶点重新计算AABB中心和单位半径。train512、tune64
+的名单和缓存均固定；原checkpoint自带优化器不恢复，实验使用新优化器。
+R1-R6共24组短程实验，选择文件为selection_decision.json。
+各run_config.json、training_log.jsonl、eval_*/summary.json保存实际参数和结果。
+选择只看tune64；final_confirm_manifest.json中256物体在冻结选择后才评价。
+旧32物体含训练集物体，只作为视觉回归检查，不作为泛化证据。
+
+独立完整权重：candidate_model.pt，不含优化器，也不依赖adapter或原base路径。
+其原始v2 contract和16维架构不变，能直接用原part_segmentation.inference加载。
+实际网格三路推理的一致性证据在candidate_inference_validation/validation.json。
+网格推理命令见README.md。输入mesh，输出8192点及每点16维embedding；如需要
+聚类标签，inference_optimized.py可额外传--parts K，K须由用户提供。
+
+评价范围
+所有定量聚类结果都给定GT部件数K，GT不进入网络。此轮没有评价自动预测部件数。
+mIoU是在每个物体内对GT部件平均，再对物体平均；另有按所有部件平均的指标。
+small指<=1%的采样点，tiny指<=64点。GT原型探针使用标注支持点，只做表示诊断。
+网络推理为BF16，最终缓存和重聚类为FP32，不应写成全FP32网络推理。
+聚类稳定性使用固定4096拟合点、seed=0/1/2/3/4/93、每seed五次初始化。
+配对bootstrap以物体为单位，不把六个聚类seed当成六倍独立样本。
+
+确认结果（256物体，六聚类seed平均）
+ARI：11000为0.431481，候选0.439298，增量0.007817，95%CI[-0.000957,0.016273]。
+mIoU：11000为0.435808，候选0.442967，增量0.007159，95%CI[0.001256,0.013095]。
+本确认集支持小幅mIoU收益；ARI增益仍不确定，不能外推成所有训练seed稳定改善。
+极小部件仍是短板，个别物体明显退步。完整结果同时保留所有这些案例。
+结果文件：final_multiseed_stability.json、final_initial/confirm/summary.json、
+final_candidate/confirm/summary.json、final_control/confirm/summary.json。
+图库：confirmation_gallery/index.html（全部256）和diagnostic32_gallery/index.html。
+原始生产代码、11000权重和既有训练任务未修改。

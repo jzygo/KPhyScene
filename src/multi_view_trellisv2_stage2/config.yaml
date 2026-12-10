@@ -1,0 +1,78 @@
+paths:
+  front3d_render_root: /data2/jizy/phys_world_data_2/3D_FRONT/3D-FRONT-RENDER
+  front3d_scene_root: /data2/jizy/phys_world_data_2/3D_FRONT/3D-FRONT-SCENE
+  front3d_test_room_ids: /data2/jizy/phys_world_data_2/3D_FRONT/midi_test_room_ids.json
+  staging_root: /data2/jizy/phys_world_data_2/prepare_scenes/.staging/derived_new_camera
+  dtt_checkpoint: /data/jizy/phys_world_outputs/depth_to_translation_v2_multi_view/checkpoint_00054500.pt
+  dino_checkpoint: /home/jizy/project/phys_world/checkpoints/DINOv3
+  da3_checkpoint: /home/jizy/project/phys_world/checkpoints/DepthAnything3/DA3NESTED-GIANT-LARGE-1.1
+  vecsetx_checkpoint: /home/jizy/project/phys_world/checkpoints/VecSetX/weights/checkpoint-110.pth
+  trellis_root: /home/jizy/project/phys_world/checkpoints/TRELLISv2
+  trellis_flow: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.safetensors
+  shape_encoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/shape_enc_next_dc_f16c32_fp16.safetensors
+  shape_decoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/shape_dec_next_dc_f16c32_fp16.safetensors
+  ss_encoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLIS-image-large/ckpts/ss_enc_conv3d_16l8_fp16.safetensors
+  ss_decoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16.safetensors
+  output_dir: /data/jizy/phys_world_outputs/multi_view_trellisv2_stage2_art
+  shape_cache_dir: null
+  art_view_analysis_cache_dir: /data/jizy/phys_world_outputs/multi_view_trellisv2_stage2_joint_decoder/cache/view_analysis
+data:
+  # 3DFRONT always selects one paired rerender RGB/depth/mask/camera.
+  front3d_probability: 0.0
+  subsets: [process, art]
+  view_buckets: [1, 2, 4, 8, 16]
+  image_size: 512
+  max_objects: 64
+  points_per_view: 4096
+  mesh_points: 32768
+  voxel_resolution: 64
+  latent_resolution: 16
+  # Retain the DTT-centred Stage1 cube and its partial-cloud scale.
+  local_partial_bound: 0.33
+  local_clip_bound: 0.5
+  min_points: 32
+  workers: 4
+  depth_source: da3
+  da3_head_chunk_size: 2
+  depth_noise_std: 0.002
+  shape_resolution: 512
+  flow_resolution: 32
+  max_shape_tokens: 12288
+  mesh_clip_epsilon: 1.0e-5
+  sparse_conv_backend: spconv
+  sparse_attention_backend: flash_attn
+model:
+  flow_sigma_min: 1.0e-5
+  dino_feature_dim: 1024
+  dino_aggregate_dim: 128
+  dino_mlp_hidden: 256
+  grid_size: 32
+  condition_dim: 1024
+  denoise_steps: 12
+  guidance_strength: 7.5
+  guidance_rescale: 0.5
+  guidance_interval: [0.6, 1.0]
+  rescale_t: 3.0
+  p_uncond: 0.1
+  gradient_checkpointing: true
+  gap_loss_weight: 0.2
+  surface_loss_weight: 0.2
+  geometry_loss_every: 1
+  geometry_max_t: 0.35
+train:
+  seed: 92
+  max_steps: 100000
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  warmup_steps: 100
+  gradient_clip: 1.0
+  precision: bf16
+  device: auto
+  eval_front3d_probability: 0.5
+  eval_every: 200
+  save_every: 200
+  log_every: 10
+  # CPU/Gloo wait for rank-zero checkpoint saving and whole-scene evaluation.
+  maintenance_timeout_seconds: 7200

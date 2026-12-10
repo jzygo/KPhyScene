@@ -1,0 +1,57 @@
+PartField 与 point_part_segmentationv2 / checkpoint_00007000.pt 的分割对照
+
+结果目录：/data/jizy/phys_world_outputs/particulate/segmentation_comparison
+打开 index.html 查看全部 32 个物体，comparison.png 从左到右是 GT / PartField / pointseg v2；上下为两个相机视角。
+原关节运动结果仍保留在 /data/jizy/phys_world_outputs/particulate，首页链接到本对照图库。
+
+运行（在 Particulate 仓库根目录）：
+CUDA_VISIBLE_DEVICES=3 /home/jizy/anaconda3/envs/env/bin/python -u vis/compare_segmentations.py
+
+分阶段运行：
+CUDA_VISIBLE_DEVICES=3 /home/jizy/anaconda3/envs/env/bin/python -u vis/compare_segmentations.py --stage infer
+/home/jizy/anaconda3/envs/env/bin/python -u vis/render_segmentation_comparison.py --workers 2
+/home/jizy/anaconda3/envs/env/bin/python vis/validate_segmentation_comparison.py
+
+模型：
+PartField 使用 Particulate/PartField/model/model_objaverse.ckpt，以及同一个 partfield_utils.obtain_partfield_feats 接口，输出 448 维特征。
+v2 严格加载 /data/jizy/phys_world_outputs/point_part_segmentationv2/checkpoint_00007000.pt，验证 checkpoint contract 与 step=7000，输出 16 维特征。
+沿用已存在的 conda env；本次没有安装新包或改动训练中的模型、检查点及训练进程。
+检查点通过 torch.load(mmap=True) 映射，仅读取模型张量，不加载优化器到 GPU。
+
+抽样及推理：
+沿用前一项关节 GIF 任务的相同 32 个物体，未按分割效果筛选或替换。
+采用完整的原始交付几何，不减面。坐标朝向与前一项相同。
+v2 按原推理实现居中并归一化到单位球，采样 8192 个面积均匀表面点。
+两模型查询完全相同的 8192 个表面位置，GT 标签精确继承原始三角面对应的独立 part 索引。
+GT part 不按运动刚体合并，与 v2 训练目标一致，静态独立部件也分别保留。
+v2 编码输入为这 8192 个表面点；PartField 编码输入为同网格另采的 40000 个面积均匀点，并使用自身 0.9 AABB 归一化。
+GT 标签不输入神经网络。
+
+分割条件（必须与图片一起解释）：
+两模型输出都是特征，不直接预测部件 ID 或部件数。
+统一逐点 L2 归一化，再使用 KMeans；K 取共同采样点中实际出现的 GT 独立部件数，即 oracle-K 诊断。
+两侧使用相同的 4096 个拟合点，n_init=5、random_state=93、max_iter=300，再预测全部 8192 点。
+与既有 v2 可视化方式一致，oracle-K 不代表模型能自动确定未知物体的部件数。
+聚类 ID 经 Hungarian 最大重叠匹配到 GT 颜色，只为方便对照；ARI/NMI 对标签置换不敏感。
+匹配点准确率与逐部件平均 IoU 使用同一最大重叠匹配，指标均在共同的 8192 个原始查询点上计算。
+样本包含 26 个 v2 训练集对象与 6 个验证集对象；仅用于本批样本诊断，不能当作独立测试集评测。
+
+可视化：
+comparison.png 使用完整原始网格，GT 三角面颜色为精确来源部件标签。
+两种模型的网格面颜色都通过“面中心最近的共同采样点”传播得到，不做空间平滑或其他分割优化。
+point_comparison.png 直接显示原始查询点的 GT / PartField / v2 标签，适合检查网格传播前的真实推理结果。
+三列相机与几何完全一致。两个固定视角帮助查看背面和遮挡部件。
+每种标签均提供着色 GLB 和 PLY，便于使用其他 3D 查看器旋转检查。
+
+文件：
+index.html：32 物体对照图库。
+overview_01.png 至 overview_04.png：每页 8 个物体的缩略对照。
+summary.json / summary.csv：逐物体与平均 ARI、NMI、匹配准确率、匹配 mIoU，以及训练/验证归属。
+protocol.json：完整对比条件、固定检查点及选择记录哈希。
+objects/<key>/embeddings.npz：共享点、采样面索引、GT、两种原始特征、原始聚类和颜色匹配后的标签。
+objects/<key>/mesh_labels.npz：完整原始网格和三种面部件标签，以及最近共同采样点索引。
+objects/<key>/comparison.png / point_comparison.png：双视角网格/点云对照。
+objects/<key>/gt.glb / partfield.glb / pointseg_v2.glb：着色分割网格。
+objects/<key>/*_points.ply：对应标签的着色查询点云。
+objects/<key>/metadata.json：该物体的配置、指标和来源。
+validation_report.json：维度、数值、精确 GT 对应、指标、面标签传播、图片及 GLB/PLY 读取检查。

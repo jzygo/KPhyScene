@@ -1,0 +1,2 @@
+cd /home/jizy/project/phys_world/project/src/joint_decoder
+bash run_train_unified.sh

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+/build/
+/dist/
+*.log
+
+/src/joint_decoder/reproduction/
+/src/joint_decoder/temp/
+/src/infer/verification/*.json
+/src/infer/verification/*.gif
+/src/infer/verification/*.png

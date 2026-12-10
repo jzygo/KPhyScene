@@ -1,0 +1,96 @@
+paths:
+  front3d_render_root: /data2/jizy/phys_world_data_2/3D_FRONT/3D-FRONT-RENDER
+  front3d_scene_root: /data2/jizy/phys_world_data_2/3D_FRONT/3D-FRONT-SCENE
+  front3d_test_room_ids: /data2/jizy/phys_world_data_2/3D_FRONT/midi_test_room_ids.json
+  staging_root: /data2/jizy/phys_world_data_2/prepare_scenes/.staging/derived_new_camera
+  dtt_checkpoint: /data/jizy/phys_world_outputs/depth_to_translation_v2_3DFRONT_new/checkpoint_00056000.pt
+  da3_checkpoint: /home/jizy/project/phys_world/checkpoints/DepthAnything3/DA3NESTED-GIANT-LARGE-1.1
+  vecsetx_checkpoint: /home/jizy/project/phys_world/checkpoints/VecSetX/weights/checkpoint-110.pth
+  dino_checkpoint: /home/jizy/project/phys_world/checkpoints/DINOv3
+  trellis_root: /home/jizy/project/phys_world/checkpoints/TRELLISv2
+  trellis_flow: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors
+  # trellis_flow: null
+  shape_encoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/shape_enc_next_dc_f16c32_fp16.safetensors
+  shape_decoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/shape_dec_next_dc_f16c32_fp16.safetensors
+  texture_encoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/tex_enc_next_dc_f16c32_fp16.safetensors
+  texture_decoder: /home/jizy/project/phys_world/checkpoints/TRELLISv2/weights/TRELLISv2-4B/ckpts/tex_dec_next_dc_f16c32_fp16.safetensors
+  output_dir: /data/jizy/phys_world_outputs/multi_view_trellisv2_stage3_3dfront
+  shape_cache_dir: null
+  texture_cache_dir: null
+  data_cache_dir: null
+data:
+  # Native 3DFRONT rerender RGB; every training/evaluation draw has one view.
+  front3d_probability: 1.0
+  subsets:
+  - process
+  view_buckets: [1]
+  image_size: 512
+  points_per_view: 4096
+  mesh_points: 32768
+  max_objects: 64
+  voxel_resolution: 64
+  local_partial_bound: 0.33
+  local_clip_bound: 0.5
+  min_points: 32
+  depth_source: da3
+  depth_noise_std: 0.0
+  # Load scene_result.json RGB paths; false restores repaired-material rendering.
+  use_pre_rendered_rgb: true
+  workers: 4
+  shape_resolution: 512
+  flow_resolution: 32
+  max_shape_tokens: 32768
+  eval_max_objects: 4
+  mesh_clip_epsilon: 1.0e-05
+  sparse_conv_backend: spconv
+  sparse_attention_backend: flash_attn
+  min_mask_pixels: 4
+  min_view_relative_area: 0.05
+  min_component_relative_area: 0.02
+  anchor_pool: 3
+render:
+  blender_executable: /home/jizy/tool/blender/blender
+  # Required only when use_pre_rendered_rgb is false; ignored otherwise.
+  gpu_devices: null
+  samples: 16
+  backend: cycles
+  threads: 8
+  timeout_seconds: 600
+preparation:
+  # Null: each training rank prepares on its own GPU, then runs forward/backward.
+  # Set physical GPU IDs only to opt into a separate preparation pool.
+  gpu_devices: null
+  prefetch_steps: 2
+  cache_dir: null
+  # Consumed prepared batches are removed by default; source caches are retained.
+  keep_cache: false
+  timeout_seconds: 1800
+  worker_threads: 4
+model:
+  flow_sigma_min: 1.0e-05
+  dino_feature_dim: 1024
+  condition_dim: 1024
+  denoise_steps: 12
+  guidance_strength: 1.0
+  guidance_rescale: 0.0
+  guidance_interval:
+  - 0.6
+  - 0.9
+  rescale_t: 3.0
+  p_uncond: 0.1
+  gradient_checkpointing: true
+train:
+  seed: 93
+  max_steps: 100000
+  learning_rate: 5.0e-06
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  warmup_steps: 100
+  gradient_clip: 10.0
+  precision: bf16
+  device: auto
+  eval_every: 1000
+  save_every: 1000
+  log_every: 1
+  resume: null

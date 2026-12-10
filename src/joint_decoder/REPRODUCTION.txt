@@ -1,0 +1,61 @@
+已完成下载，并在 conda 的 env 环境实际跑通网格推理。
+验证日期：2026-10-26（Asia/Shanghai）
+
+目录：/home/jizy/project/phys_world/checkpoints/Particulate
+代码：https://github.com/RuiningLi/particulate.git
+提交：dee37a75c449f324d9989993461ee09eaccc1686
+代码通过用户 ~/.bashrc 中的 proxy_on 函数开启代理后，从 GitHub 官方地址 git clone；未使用代码仓库镜像。
+PartField 代码已包含在此仓库中，无独立子模块需要下载。
+
+权重下载前执行了用户 ~/.bashrc 中的 proxy_off 函数，下载进程无 HTTP/SOCKS 代理环境变量。
+HF_ENDPOINT=https://hf-mirror.com
+HF_HUB_DISABLE_XET=1
+HF_HUB_ENABLE_HF_TRANSFER=0
+
+两份权重均已按 Hugging Face 元数据校验 SHA256：
+checkpoints/model.pt
+  来源：rayli/Particulate
+  大小：605383018 字节
+  SHA256：ad6f14067dadf85335119199b94e8249401376d5700c9b627c3608594ea99b5c
+PartField/model/model_objaverse.ckpt
+  来源：mikaelaangel/partfield-ckpt
+  大小：1243631761 字节
+  SHA256：463efc8a3afd3913142aa025e0125c00f16ef452b8de6a132ebe32bbe7877ee4
+详细版本见 reproduction/download-manifest.json。
+
+运行环境：/home/jizy/anaconda3/envs/env
+Python 3.11.0，PyTorch 2.4.0+cu118，CUDA runtime 11.8。
+补充了缺少的 diffusers、Lightning、yacs、torch-scatter、网格处理等依赖，共 27 个包。
+torch-scatter 使用 PyG 官方匹配 torch 2.4 / CUDA 11.8 / Python 3.11 的预编译 wheel。
+普通 Python 依赖通过 PyPI 清华镜像安装。代码仓库与模型权重的下载方式如上。
+现有包均未升级、降级或卸载，torch、torchvision、torchaudio、CUDA 相关包版本均保持原样。
+依赖清单、安装日志及环境变更记录位于 reproduction/。
+
+已通过的命令（在此目录运行）：
+./run_inference.sh --input_mesh hunyuan3d-examples/foldingchair.glb --output_dir reproduction/foldingchair --eval --num_points 16384
+
+run_inference.sh 固定使用 conda env 的 Python、本地两份权重和离线模式；默认使用物理 GPU 3、16384 个采样点。
+可通过 CUDA_VISIBLE_DEVICES 选择显卡，通过 --num_points 或 PARTICULATE_NUM_POINTS 调整采样点数。
+例如对自己的网格运行：
+CUDA_VISIBLE_DEVICES=3 ./run_inference.sh --input_mesh /absolute/path/to/input.glb --output_dir inference_outputs/example --eval
+支持的输入格式和 up_dir 等参数见上游 README.md 与 infer.py --help。
+脚本会切换到仓库根目录，输入网格建议使用绝对路径。
+
+实际测试情况：
+attempt-01：缺少 diffusers，随后补齐导入链所需的依赖。
+attempt-02：缺少 pytz，随后补齐。
+attempt-03：默认 102400 个采样点触发 CUDA OOM，没有发生 torch/CUDA 版本不匹配。
+attempt-04：16384 个采样点完成推理与导出，预测出 2 个部件。
+降低采样点数减少显存占用，也可能影响分割细节；本次证明网格输入推理可运行，未验证论文指标。
+
+成功输出：reproduction/foldingchair/
+  mesh_parts_with_axes_20261026_135838.glb
+  animated_textured_20261026_135838.glb
+  eval/pred.obj
+  eval/pred.npz
+成功日志：reproduction/attempt-04.log
+验证记录：reproduction/result.json
+已检查两个 GLB 可读取、动画存在、OBJ 面数与 NPZ 部件标签数量一致、网格坐标与 NPZ 数值均有限。
+上游 infer.py 会捕获单个网格错误，失败时也可能返回退出码 0；本次以实际输出及其内容校验判断成功。
+
+上游源代码未修改。新增了启动脚本、本说明和 reproduction/ 下的记录与推理结果。
