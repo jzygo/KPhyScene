@@ -92,12 +92,12 @@ let starting = false;
 let syncFrame = 0;
 let playbackVersion = 0;
 
-function constrainedConnection() {
-  return connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
+function shouldConserveData() {
+  return connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType);
 }
 
 function automaticPlaybackAllowed() {
-  return !reducedMotion.matches && !constrainedConnection();
+  return !reducedMotion.matches && !shouldConserveData();
 }
 
 function pageAllowsPlayback() {
@@ -279,7 +279,8 @@ let atlasPausedByPage = false;
 
 function selectAtlasSource() {
   if (atlas.readyState !== 0 || !atlas.paused) return;
-  const source = compactViewport.matches || constrainedConnection() ? compactAtlas : fullAtlas;
+  const useCompact = compactViewport.matches || shouldConserveData() || connection?.effectiveType === "3g";
+  const source = useCompact ? compactAtlas : fullAtlas;
   if ((atlas.src || atlas.currentSrc) !== source.src) atlas.src = source.src;
 }
 
