@@ -114,10 +114,15 @@ h2 em { font-weight: 400; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2.25rem; margin-bottom: clamp(2rem, 3.2vw, 3.25rem); }
 .section-heading > p { max-width: 36ch; margin-bottom: 0.2rem; font-size: 1.03rem; color: var(--muted); }
 .abstract-section { background: #f0f1e8; border-top: 1px solid var(--line); }
-.abstract-layout { display: grid; grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.45fr); align-items: start; gap: clamp(2rem, 5vw, 5.4rem); padding-block: clamp(3rem, 5vw, 5rem); }
-.abstract-body { max-width: 78ch; color: #38473e; font-size: clamp(1rem, 1.15vw, 1.1rem); line-height: 1.68; }
-.abstract-body p + p { margin-top: 0.9em; }
+.abstract-layout { padding-block: clamp(1.5rem, 2.5vw, 2.5rem); }
+.abstract-layout h2 { display: flex; align-items: center; gap: 1.1rem; margin-bottom: clamp(0.8rem, 1.2vw, 1.1rem); font-size: clamp(2.25rem, 3.3vw, 3.1rem); }
+.abstract-layout h2::after { content: ""; flex: 1; height: 1px; background: #c4ccbe; }
+.abstract-body { display: grid; gap: 0.6rem; color: #38473e; font-size: 1rem; line-height: 1.53; }
+.abstract-body p + p { margin-top: 0.6rem; }
 .abstract-body strong { color: var(--ink); font-weight: 650; }
+@media (min-width: 56rem) {
+  .abstract-body { grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); column-gap: clamp(1.8rem, 3.2vw, 3.2rem); }
+}
 .dark-section { background: var(--dark); color: #f7f5eb; }
 .gallery { padding-block: clamp(3.5rem, 5.6vw, 5.6rem) clamp(2.6rem, 4.3vw, 4.3rem); }
 .gallery-heading { margin-bottom: clamp(1.8rem, 2.65vw, 2.8rem); }
@@ -294,7 +299,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .brand-mark { width: 1.8rem; height: 1.8rem; }
   .section-heading { flex-direction: column; align-items: flex-start; gap: 0.85rem; }
   .section-heading > p { max-width: 48ch; font-size: 1rem; }
-  .abstract-layout { grid-template-columns: 1fr; gap: 1.4rem; }
   .hero-visual .joint-pin { --pin-size: 1.17rem; }
   .scene-selectors { align-items: flex-start; flex-wrap: wrap; gap: 0.85rem; }
   .room-types { gap: 0.3rem; }

@@ -20,7 +20,7 @@
   <link rel="preload" href="assets/fonts/instrument-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/images/kitchen-cutaway.webp" as="image" type="image/webp">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=9fdf634750">
   <script src="site.js" defer></script>
 </head>
 <body id="top">
@@ -69,10 +69,14 @@
       <div class="wrap abstract-layout">
         <h2 id="abstract-title">Abstract</h2>
         <div class="abstract-body">
-          <p>Flexible reconstruction and generation of high-fidelity 3D scenes that support fine-grained interaction are becoming increasingly important for embodied intelligence. Existing methods for assembled scene generation mostly treat each object as a single rigid body. Limited geometric quality in their generated meshes degrades downstream part segmentation and kinematic inference, while dataset biases lead existing articulation models to predict spurious joints for rigid objects.</p>
-          <p>We present <strong>KPhyScene</strong>, a framework that generates assembled 3D scenes with joint-level kinematic annotations from indoor scene images and camera parameters. Its core idea is to improve generated geometry for downstream articulation inference, redesign part segmentation, and integrate topology and geometric priors into joint decoding.</p>
-          <p>First, KPhyScene decouples global translation from local rotation and scale, and incorporates multi-view visual and 3D geometric conditions to improve layout accuracy and object geometry. Optimization under physical constraints further improves simulation stability. Second, we introduce a topology-driven part segmentation paradigm based on a geodesic graph neural network, and inject topological information into articulation generation to improve movable-part segmentation and kinematic parameter prediction. Third, we introduce a large-scale dataset comprising 136,232 distinct objects with complete kinematic annotations and approximately 20,000 interactive scenes.</p>
-          <p>Experiments demonstrate that KPhyScene outperforms existing open-source baselines across scene generation, part segmentation, and articulation inference. Our code and datasets will be publicly released to provide an effective and open baseline for interactive 3D scene generation.</p>
+          <div>
+            <p>Flexible reconstruction and generation of high-fidelity 3D scenes that support fine-grained interaction are becoming increasingly important for embodied intelligence. Existing methods for assembled scene generation mostly treat each object as a single rigid body. Limited geometric quality in their generated meshes degrades downstream part segmentation and kinematic inference, while dataset biases lead existing articulation models to predict spurious joints for rigid objects.</p>
+            <p>We present <strong>KPhyScene</strong>, a framework that generates assembled 3D scenes with joint-level kinematic annotations from indoor scene images and camera parameters. Its core idea is to improve generated geometry for downstream articulation inference, redesign part segmentation, and integrate topology and geometric priors into joint decoding.</p>
+          </div>
+          <div>
+            <p>First, KPhyScene decouples global translation from local rotation and scale, and incorporates multi-view visual and 3D geometric conditions to improve layout accuracy and object geometry. Optimization under physical constraints further improves simulation stability. Second, we introduce a topology-driven part segmentation paradigm based on a geodesic graph neural network, and inject topological information into articulation generation to improve movable-part segmentation and kinematic parameter prediction. Third, we introduce a large-scale dataset comprising 136,232 distinct objects with complete kinematic annotations and approximately 20,000 interactive scenes.</p>
+            <p>Experiments demonstrate that KPhyScene outperforms existing open-source baselines across scene generation, part segmentation, and articulation inference. Our code and datasets will be publicly released to provide an effective and open baseline for interactive 3D scene generation.</p>
+          </div>
         </div>
       </div>
     </section>
