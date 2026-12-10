@@ -81,15 +81,55 @@ const timeDisplay = one("#time-display");
 const errorMessage = one("#motion-error");
 const openTime = 2.45;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const connection = navigator.connection;
 let room = "kitchen";
 let example = "02";
 let playhead = openTime;
-let playEnabled = !reducedMotion.matches && !navigator.connection?.saveData;
+let motionPlayPreference = null;
 let playerVisible = false;
 let sourcesRequested = false;
 let starting = false;
 let syncFrame = 0;
 let playbackVersion = 0;
+
+function constrainedConnection() {
+  return connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
+}
+
+function automaticPlaybackAllowed() {
+  return !reducedMotion.matches && !constrainedConnection();
+}
+
+function pageAllowsPlayback() {
+  return !document.hidden && !one("dialog[open]");
+}
+
+/* Scrolling past a player on the way to another section shouldn't download it. */
+function observePlaybackArea(element, onVisibility) {
+  let timer;
+  function afterScroll() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      window.removeEventListener("scroll", afterScroll);
+      onVisibility(true);
+    }, 160);
+  }
+  new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    if (entry.intersectionRatio >= 0.1) {
+      window.addEventListener("scroll", afterScroll, { passive: true });
+      afterScroll();
+    } else {
+      window.removeEventListener("scroll", afterScroll);
+      clearTimeout(timer);
+      onVisibility(false);
+    }
+  }, { threshold: 0.1 }).observe(element);
+}
+
+function sceneClipPath(clip) {
+  return "assets/scenes/" + room + "-" + example + "-" + clip.id;
+}
 
 function paintTime(time) {
   playhead = Math.min(Number(timeInput.max), Math.max(0, time));
@@ -119,12 +159,12 @@ function requestSources() {
   sourcesRequested = true;
   for (const clip of pair) {
     clip.preload = "auto";
-    clip.load();
+    clip.src = sceneClipPath(clip) + ".mp4";
   }
 }
 
 function shouldPlay() {
-  return playEnabled && playerVisible && !document.hidden && !one("dialog[open]");
+  return (motionPlayPreference ?? automaticPlaybackAllowed()) && playerVisible && pageAllowsPlayback();
 }
 
 function followPlayhead() {
@@ -156,12 +196,13 @@ function updatePlayback() {
   }).catch((error) => {
     if (version !== playbackVersion) return;
     pausePair();
-    if (error.name !== "AbortError") playEnabled = false;
+    if (error.name !== "AbortError") motionPlayPreference = false;
   });
 }
 
-function handleMediaError() {
-  playEnabled = false;
+function handleMediaError(event) {
+  if (!event.target.error) return;
+  motionPlayPreference = false;
   pausePair();
   errorMessage.hidden = false;
   errorMessage.textContent = "The clips could not load. Press play to try again.";
@@ -186,14 +227,15 @@ function selectScene(nextRoom, nextExample) {
   paintTime(openTime);
   errorMessage.hidden = true;
   sourcesRequested = false;
-  const prefix = "assets/scenes/" + room + "-" + example + "-";
   for (const clip of pair) {
     clip.preload = "none";
-    clip.poster = prefix + clip.id + ".webp";
-    clip.src = prefix + clip.id + ".mp4";
+    clip.poster = sceneClipPath(clip) + ".webp";
+    if (clip.hasAttribute("src")) {
+      clip.removeAttribute("src");
+      clip.load();
+    }
     const description = clip === prediction ? "KPhyScene predicted" : "Ground-truth";
     clip.setAttribute("aria-label", description + " joint motion in " + room + " " + Number(example));
-    clip.load();
   }
   for (const item of all("[data-room]")) item.setAttribute("aria-pressed", String(item.dataset.room === room));
   for (const item of all("[data-example]")) item.setAttribute("aria-pressed", String(item.dataset.example === example));
@@ -205,8 +247,7 @@ for (const item of all("[data-room]")) item.addEventListener("click", () => sele
 for (const item of all("[data-example]")) item.addEventListener("click", () => selectScene(room, item.dataset.example));
 
 motionPlay.addEventListener("click", () => {
-  const running = starting || pair.some((clip) => !clip.paused);
-  playEnabled = !running;
+  motionPlayPreference = !(sourcesRequested && shouldPlay());
   if (!errorMessage.hidden) {
     errorMessage.hidden = true;
     sourcesRequested = false;
@@ -214,7 +255,7 @@ motionPlay.addEventListener("click", () => {
   updatePlayback();
 });
 timeInput.addEventListener("input", () => {
-  playEnabled = false;
+  motionPlayPreference = false;
   pausePair();
   paintTime(Number(timeInput.value));
   requestSources();
@@ -223,18 +264,62 @@ timeInput.addEventListener("input", () => {
   }
 });
 
-const visibilityObserver = new IntersectionObserver(([entry]) => {
-  playerVisible = entry.isIntersecting;
+observePlaybackArea(one("#comparison"), (visible) => {
+  playerVisible = visible;
   updatePlayback();
-}, { threshold: 0.01 });
-visibilityObserver.observe(one("#scenes"));
-document.addEventListener("visibilitychange", updatePlayback);
-reducedMotion.addEventListener("change", ({ matches }) => {
-  if (matches) {
-    playEnabled = false;
-    updatePlayback();
-  }
 });
+
+/* Keep the atlas in its native player so it can also be inspected full screen. */
+const atlas = one("#articulation-atlas");
+const [compactAtlas, fullAtlas] = all("source", atlas);
+const compactViewport = matchMedia(compactAtlas.media);
+let atlasVisible = false;
+let atlasPlayPreference = null;
+let atlasPausedByPage = false;
+
+function selectAtlasSource() {
+  if (atlas.readyState !== 0 || !atlas.paused) return;
+  const source = compactViewport.matches || constrainedConnection() ? compactAtlas : fullAtlas;
+  if ((atlas.src || atlas.currentSrc) !== source.src) atlas.src = source.src;
+}
+
+function updateAtlasPlayback() {
+  const inView = atlasVisible || document.fullscreenElement === atlas || atlas.webkitDisplayingFullscreen;
+  if (inView && pageAllowsPlayback() && (atlasPlayPreference ?? automaticPlaybackAllowed())) {
+    if (atlas.paused) {
+      atlas.play().catch((error) => {
+        if (error.name === "NotAllowedError") atlasPlayPreference = false;
+      });
+    }
+  } else if (!atlas.paused) {
+    atlasPausedByPage = true;
+    atlas.pause();
+  }
+}
+
+atlas.addEventListener("play", () => {
+  if (!(atlasPlayPreference ?? automaticPlaybackAllowed())) atlasPlayPreference = true;
+});
+atlas.addEventListener("pause", () => {
+  if (!atlasPausedByPage && pageAllowsPlayback()) atlasPlayPreference = false;
+  atlasPausedByPage = false;
+});
+observePlaybackArea(atlas, (visible) => {
+  atlasVisible = visible;
+  updateAtlasPlayback();
+});
+
+function updateInlinePlayback() {
+  updatePlayback();
+  updateAtlasPlayback();
+}
+
+selectAtlasSource();
+compactViewport.addEventListener("change", selectAtlasSource);
+connection?.addEventListener("change", selectAtlasSource);
+document.addEventListener("visibilitychange", updateInlinePlayback);
+reducedMotion.addEventListener("change", updateInlinePlayback);
+connection?.addEventListener("change", updateInlinePlayback);
 
 /* Method illustrations and evaluation tables */
 for (const button of all("[data-step]")) {
@@ -264,7 +349,7 @@ function openDialog(dialog) {
   for (const clip of all(".dense-player video")) {
     if (!clip.paused) clip.pause();
   }
-  updatePlayback();
+  updateInlinePlayback();
 }
 
 for (const link of all("[data-film]")) {
@@ -301,7 +386,7 @@ for (const dialog of all("dialog")) {
       film.removeAttribute("poster");
       film.load();
     }
-    updatePlayback();
+    updateInlinePlayback();
   });
 }
 

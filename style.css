@@ -284,9 +284,10 @@ tbody th { font-weight: 450; }
 .ours { background: #dce6d6; }
 .ours th, .ours td { color: #263f2d; font-weight: 650; }
 .datasets { background: #293c33; color: #f7f5eb; }
-.dataset-layout { display: grid; grid-template-columns: 1.03fr 1fr; align-items: center; gap: clamp(2rem, 5.9vw, 6rem); padding-block: clamp(3.6rem, 6.2vw, 6.3rem); }
-.atlas-frame { overflow: hidden; border: 1px solid #f7f6e562; border-radius: 6px; background: #cccab8; }
-.atlas-frame img { width: 100%; height: auto; aspect-ratio: 1.48; object-fit: cover; }
+.dataset-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5.9vw, 6rem); padding-block: clamp(3.6rem, 6.2vw, 6.3rem); }
+.atlas-frame { overflow: hidden; border: 1px solid #f7f6e562; border-radius: 0.62rem; background: #1c2923; }
+.atlas-frame video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+.atlas-frame:focus-within { outline: 2px solid #e7be94; outline-offset: 3px; }
 .dataset-copy h2 { margin-bottom: 1.75rem; }
 .dataset-copy h2 em { color: #e7be94; }
 .dataset-description { padding: 1.05rem 0; border-top: 1px solid #677567; }
@@ -378,7 +379,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .result-choices button { padding: 0.42rem 0.8rem; }
   .dataset-layout { grid-template-columns: 1fr; }
   .atlas-frame { grid-row: 2; }
-  .atlas-frame img { aspect-ratio: 2.1; }
   .resources-layout { grid-template-columns: 1fr; gap: 1.65rem; }
   .transport { gap: 0.62rem; }
   .transport label, .time-display { font-size: 0.85rem; }

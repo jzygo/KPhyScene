@@ -20,8 +20,8 @@
   <link rel="preload" href="assets/fonts/instrument-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/images/kitchen-cutaway.webp" as="image" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=d453de6839">
-  <script src="site.js?v=e730c5e598" defer></script>
+  <link rel="stylesheet" href="style.css?v=5764f81ed3">
+  <script src="site.js?v=0b3f52130b" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -97,11 +97,11 @@
         </div>
         <div class="comparison" id="comparison">
           <figure class="motion-view">
-            <video id="prediction" muted playsinline loop preload="none" poster="assets/scenes/kitchen-02-prediction.webp" src="assets/scenes/kitchen-02-prediction.mp4" aria-label="KPhyScene predicted joint motion in kitchen 2"></video>
+            <video id="prediction" muted playsinline loop preload="none" poster="assets/scenes/kitchen-02-prediction.webp" aria-label="KPhyScene predicted joint motion in kitchen 2"></video>
             <figcaption><span class="key-square prediction-key"></span>KPhyScene</figcaption>
           </figure>
           <figure class="motion-view">
-            <video id="reference" muted playsinline loop preload="none" poster="assets/scenes/kitchen-02-reference.webp" src="assets/scenes/kitchen-02-reference.mp4" aria-label="Reference joint motion in kitchen 2"></video>
+            <video id="reference" muted playsinline loop preload="none" poster="assets/scenes/kitchen-02-reference.webp" aria-label="Reference joint motion in kitchen 2"></video>
             <figcaption><span class="key-square reference-key"></span>Ground truth</figcaption>
           </figure>
         </div>
@@ -275,7 +275,12 @@
 
     <section id="datasets" class="datasets" aria-labelledby="dataset-title">
       <div class="wrap dataset-layout">
-        <div class="atlas-frame"><img src="assets/media/atlas.webp" loading="lazy" width="1600" height="900" alt="A densely arranged atlas of articulated objects, including appliances, drawers, instruments, and tools."></div>
+        <div class="atlas-frame">
+          <video id="articulation-atlas" width="1920" height="1080" controls muted loop playsinline preload="none" loading="lazy" poster="assets/media/atlas.webp?v=9e4bf6c4a8" aria-label="A close-up of moving drawers and doors pulls back to reveal a grid of 400 articulated objects.">
+            <source src="assets/media/articulation-atlas-540.mp4" type="video/mp4" media="(max-width: 48rem)">
+            <source src="assets/media/articulation-atlas-1080.mp4" type="video/mp4">
+          </video>
+        </div>
         <div class="dataset-copy">
           <h2 id="dataset-title">Articulation <em>at scale</em></h2>
           <div class="dataset-description"><h3>UniArticulation-136K</h3><p>136,232 objects across 281 categories, with part annotations and 230,932 movable joints.</p></div>
