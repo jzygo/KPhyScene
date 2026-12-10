@@ -20,8 +20,8 @@
   <link rel="preload" href="assets/fonts/instrument-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/images/kitchen-cutaway.webp" as="image" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=9fdf634750">
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=d453de6839">
+  <script src="site.js?v=e730c5e598" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
       <a class="brand" href="#top" aria-label="KPhyScene home"><svg class="icon brand-mark" aria-hidden="true"><use href="assets/icons.svg#mark"></use></svg><span>KPhyScene</span></a>
       <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg></button>
       <nav id="navigation" class="navigation" aria-label="Main navigation">
-        <a href="#abstract">Abstract</a><a href="#scenes">Scenes</a><a href="#method">Method</a><a href="#results">Results</a><a href="#datasets">Datasets</a>
+        <a href="#abstract">Abstract</a><a href="#scenes">Scenes</a><a href="#dense-scenes">Reconstruction</a><a href="#method">Method</a><a href="#results">Results</a><a href="#datasets">Datasets</a>
         <a class="resource-nav" href="#resources"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#layers"></use></svg>Resources</a>
       </nav>
     </div>
@@ -113,6 +113,62 @@
         </div>
         <span id="scene-status" class="sr-only" role="status"></span>
         <p id="motion-error" class="motion-error" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section id="dense-scenes" class="dense-section" aria-labelledby="dense-title">
+      <div class="wrap">
+        <div class="section-heading dense-heading">
+          <h2 id="dense-title">Dense scene <em>reconstruction</em></h2>
+          <div class="dense-choices" role="group" aria-label="Shelf scene">
+            <button type="button" data-shelf="single" aria-pressed="false">25 objects</button>
+            <button type="button" data-shelf="twin" aria-pressed="true">49 objects</button>
+          </div>
+        </div>
+        <div class="dense-exhibit">
+          <div class="dense-reconstruction">
+            <div class="orbit-block">
+              <h3>360° orbit</h3>
+              <div class="dense-player" id="orbit-player" data-clip="orbit">
+              <div class="dense-screen">
+                <video id="dense-orbit" controls muted playsinline loop preload="none" width="1920" height="1080" src="assets/dense/twin/orbit.mp4" poster="assets/dense/twin/orbit.webp" aria-label="360-degree orbit of the reconstructed 49-object scene"></video>
+              </div>
+              <div class="dense-transport" hidden>
+                <button class="dense-play" type="button" aria-label="Play orbit"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg><span>Play orbit</span></button>
+                <input type="range" min="0" max="299" step="1" value="0" aria-label="Orbit position">
+                <span class="dense-time" aria-hidden="true">0.0 / 10 s</span>
+                <button class="dense-expand icon-button" type="button" aria-label="Expand orbit" title="Expand orbit"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#expand"></use></svg></button>
+              </div>
+              <p class="dense-error" role="status" hidden></p>
+            </div>
+            </div>
+            <div class="dense-references">
+              <h3>Reference views</h3>
+              <div class="dense-photos">
+                <a href="assets/dense/twin/view-1.webp" data-view="1" aria-label="Enlarge reference view 1"><img loading="lazy" width="1920" height="1080" src="assets/dense/twin/view-1.webp" alt="Two open kitchen cabinets filled with bottles, packages, and bowls."><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#expand"></use></svg></span></a>
+                <a href="assets/dense/twin/view-2.webp" data-view="2" aria-label="Enlarge reference view 2"><img loading="lazy" width="1920" height="1080" src="assets/dense/twin/view-2.webp" alt="The cabinet pair from another angle, with objects on top and inside the shelves."><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#expand"></use></svg></span></a>
+              </div>
+            </div>
+          </div>
+          <div id="physical-optimization" class="dense-physics">
+            <h3>Physical optimization</h3>
+            <div class="dense-player" id="settling-player" data-clip="simulation" data-layout="stacked">
+              <div class="dense-screen">
+                <video id="dense-settling" controls muted playsinline preload="none" width="1280" height="1440" src="assets/dense/twin/settling.mp4" poster="assets/dense/twin/settling.webp" aria-label="Synchronized settling of the 49-object scene before and after physical optimization"></video>
+                <span class="dense-tag before-tag">Before optimization</span>
+                <span class="dense-tag after-tag">After optimization</span>
+              </div>
+              <div class="dense-transport" hidden>
+                <button class="dense-play" type="button" aria-label="Play simulation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg><span>Replay</span></button>
+                <input type="range" min="0" max="149" step="1" value="149" aria-label="Simulation time">
+                <span class="dense-time" aria-hidden="true">5.0 / 5 s</span>
+                <button class="dense-expand icon-button" type="button" aria-label="Expand simulation" title="Expand simulation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#expand"></use></svg></button>
+              </div>
+              <p class="dense-error" role="status" hidden></p>
+            </div>
+          </div>
+        </div>
+        <span class="sr-only" id="shelf-status" role="status"></span>
       </div>
     </section>
 
@@ -211,7 +267,7 @@
           <div class="table-wrap"><table><caption>Scene generation on ArticulateRoom-20K</caption><thead><tr><th scope="col">Method</th><th scope="col">CD (m) ↓</th><th scope="col">Normal consistency ↑</th><th scope="col">Box mIoU ↑</th></tr></thead><tbody><tr><th scope="row">FIRE3D</th><td>0.1534</td><td>0.6497</td><td>0.4222</td></tr><tr><th scope="row">SceneGen</th><td>0.3872</td><td>0.5328</td><td>0.1855</td></tr><tr><th scope="row">ChatGPT 6 Astra</th><td>0.0421</td><td>0.7315</td><td>0.6014</td></tr><tr class="ours"><th scope="row">KPhyScene</th><td>0.0474</td><td>0.7542</td><td>0.6316</td></tr></tbody></table></div>
         </div>
         <div class="result-panel" data-result-panel="stability" hidden>
-          <div class="result-note"><strong>82.90<span>%</span></strong><h3>Stability after settling</h3><p>Support-constrained placement increases stability by 64.75 percentage points over the unoptimized assembly during five seconds of simulation.</p></div>
+          <div class="result-note"><strong>82.90<span>%</span></strong><h3>Stability after settling</h3><p>Support-constrained placement increases stability by 64.75 percentage points over the unoptimized assembly during five seconds of simulation.</p><a class="text-action simulation-link" href="#physical-optimization">View settling comparison</a></div>
           <div class="table-wrap"><table><caption>Physical stability of the assembled scenes</caption><thead><tr><th scope="col">Placement</th><th scope="col">Stability (%) ↑</th><th scope="col">Fall rate (%) ↓</th></tr></thead><tbody><tr><th scope="row">Before optimization</th><td>18.15</td><td>26.15</td></tr><tr class="ours"><th scope="row">After optimization</th><td>82.90</td><td>15.25</td></tr></tbody></table></div>
         </div>
       </div>
@@ -240,6 +296,10 @@
   <dialog id="film-dialog" class="media-dialog" aria-labelledby="film-title">
     <div class="dialog-bar"><h2 id="film-title">KPhyScene project film</h2><button type="button" class="dialog-close icon-button" aria-label="Close video"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button></div>
     <video id="film-player" controls playsinline preload="none" aria-labelledby="film-title"></video>
+  </dialog>
+  <dialog id="reference-dialog" class="reference-dialog" aria-labelledby="reference-title">
+    <div class="dialog-bar"><h2 id="reference-title">Reference view</h2><button type="button" class="dialog-close icon-button" aria-label="Close reference view"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button></div>
+    <img id="enlarged-view" alt="">
   </dialog>
   <dialog id="diagram-dialog" class="diagram-dialog" aria-labelledby="diagram-title">
     <div class="dialog-bar"><h2 id="diagram-title">Method diagram</h2><button type="button" class="dialog-close icon-button" aria-label="Close diagram"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button></div>

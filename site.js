@@ -23,7 +23,7 @@ navigation.addEventListener("click", () => setMenu(false));
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".masthead")) setMenu(false);
 });
-matchMedia("(min-width: 701px)").addEventListener("change", () => setMenu(false));
+matchMedia("(min-width: 861px)").addEventListener("change", () => setMenu(false));
 
 /* Articulated parts in the kitchen cutaway */
 const joints = {
@@ -255,12 +255,15 @@ for (const button of all("[data-result]")) {
   });
 }
 
-/* Native dialogs keep keyboard focus with the active film or diagram. */
+/* Native dialogs keep keyboard focus with expanded media. */
 const filmDialog = one("#film-dialog");
 const film = one("#film-player");
 
 function openDialog(dialog) {
   if (!dialog.open) dialog.showModal();
+  for (const clip of all(".dense-player video")) {
+    if (!clip.paused) clip.pause();
+  }
   updatePlayback();
 }
 
@@ -299,5 +302,237 @@ for (const dialog of all("dialog")) {
       film.load();
     }
     updatePlayback();
+  });
+}
+
+/* The settling clip contains both simulations, aligned frame for frame. */
+function createDensePlayer(element) {
+  const video = one("video", element);
+  const transport = one(".dense-transport", element);
+  const toggle = one(".dense-play", element);
+  const expand = one(".dense-expand", element);
+  const timeline = one("input[type=range]", element);
+  const clock = one(".dense-time", element);
+  const error = one(".dense-error", element);
+  const name = element.dataset.clip;
+  const fps = 30;
+  const lastFrame = Number(timeline.max);
+  const posterFrame = Number(timeline.defaultValue);
+  let source = video.getAttribute("src");
+  let frame = posterFrame;
+  let showingPoster = true;
+  let pendingFrame = null;
+  let requested = false;
+  let revision = 0;
+
+  function draw(nextFrame) {
+    frame = Math.max(0, Math.min(lastFrame, Math.round(nextFrame)));
+    timeline.value = String(frame);
+    timeline.style.setProperty("--progress", (100 * frame / lastFrame) + "%");
+    const seconds = (frame / fps).toFixed(1);
+    timeline.setAttribute("aria-valuetext", seconds + " seconds");
+    clock.textContent = seconds + " / " + ((lastFrame + 1) / fps) + " s";
+  }
+
+  function updateButton() {
+    const playing = !video.paused && !video.ended;
+    const action = playing ? "Pause" : frame === lastFrame ? "Replay" : "Play";
+    setIcon(toggle, playing ? "pause" : "play");
+    one("span", toggle).textContent = action === "Play" && name === "orbit" ? "Play orbit" : action;
+    toggle.setAttribute("aria-label", action + " " + name);
+  }
+
+  function showError(message) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+
+  function pause() {
+    revision++;
+    if (!video.paused) video.pause();
+    updateButton();
+  }
+
+  function seek(nextFrame) {
+    showingPoster = false;
+    draw(nextFrame);
+    if (requested && video.readyState >= 1) {
+      pendingFrame = null;
+      video.currentTime = frame / fps;
+    } else {
+      pendingFrame = frame;
+      if (!requested) {
+        requested = true;
+        video.preload = "auto";
+        video.src = source;
+        video.load();
+      }
+    }
+  }
+
+  function play() {
+    error.hidden = true;
+    if (video.error) requested = false;
+    seek(frame === lastFrame ? 0 : frame);
+    const attempt = ++revision;
+    video.play().catch((reason) => {
+      if (attempt !== revision || reason.name === "AbortError") return;
+      updateButton();
+      showError("Playback could not start. Press play to retry.");
+    });
+    updateButton();
+  }
+
+  function togglePlayback() {
+    if (video.paused || video.ended) play();
+    else pause();
+  }
+
+  function setMedia(stem, preservePosition = false) {
+    if (source === stem + ".mp4") return;
+    const existingFrame = frame;
+    const restore = preservePosition && !showingPoster;
+    const resume = restore && !video.paused && !video.ended;
+    pause();
+    pendingFrame = null;
+    requested = false;
+    showingPoster = true;
+    error.hidden = true;
+    source = stem + ".mp4";
+    video.preload = "none";
+    video.poster = stem + ".webp";
+    if (video.hasAttribute("src")) {
+      video.removeAttribute("src");
+      video.load();
+    }
+    draw(restore ? existingFrame : posterFrame);
+    if (resume) play();
+    else if (restore) seek(existingFrame);
+    updateButton();
+  }
+
+  video.addEventListener("loadedmetadata", () => {
+    if (pendingFrame !== null) {
+      video.currentTime = pendingFrame / fps;
+      pendingFrame = null;
+    }
+  });
+  video.addEventListener("timeupdate", () => {
+    if (!showingPoster && pendingFrame === null && video.readyState >= 2) draw(video.currentTime * fps);
+  });
+  video.addEventListener("play", updateButton);
+  video.addEventListener("pause", updateButton);
+  video.addEventListener("ended", () => { draw(lastFrame); updateButton(); });
+  video.addEventListener("error", () => {
+    if (video.error) showError("The video could not load. Press play to retry.");
+  });
+  timeline.addEventListener("input", () => {
+    const target = timeline.valueAsNumber;
+    pause();
+    seek(target);
+    updateButton();
+  });
+  toggle.addEventListener("click", togglePlayback);
+  video.addEventListener("click", togglePlayback);
+  expand.hidden = !document.fullscreenEnabled && !video.webkitEnterFullscreen;
+  expand.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === element) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await element.requestFullscreen();
+      else if (video.readyState >= 1) video.webkitEnterFullscreen();
+      else window.open(source, "_blank", "noopener");
+    } catch {
+      showError("Full screen is unavailable in this window.");
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const label = document.fullscreenElement === element ? "Exit full screen" : "Expand " + name;
+    expand.title = label;
+    expand.setAttribute("aria-label", label);
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && document.fullscreenElement !== element) pause();
+  }).observe(element);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  video.controls = false;
+  video.removeAttribute("src");
+  video.load();
+  transport.hidden = false;
+  draw(posterFrame);
+  updateButton();
+  return { setMedia };
+}
+
+const shelfScenes = {
+  single: {
+    count: 25,
+    views: [
+      "A black cabinet holding bottles, bowls, and boxes against a kitchen wall.",
+      "The same cabinet and its contents from a second camera angle."
+    ]
+  },
+  twin: {
+    count: 49,
+    views: [
+      "Two open kitchen cabinets filled with bottles, packages, and bowls.",
+      "The cabinet pair from another angle, with objects on top and inside the shelves."
+    ]
+  }
+};
+const orbitPlayer = createDensePlayer(one("#orbit-player"));
+const settlingElement = one("#settling-player");
+const settlingPlayer = createDensePlayer(settlingElement);
+const tabletComparison = matchMedia("(min-width: 36rem) and (max-width: 59.999rem)");
+const landscape = matchMedia("(orientation: landscape)");
+let shelf = "twin";
+
+function updateSettlingLayout(preservePosition) {
+  const wide = document.fullscreenElement === settlingElement ? landscape.matches : tabletComparison.matches;
+  settlingElement.dataset.layout = wide ? "wide" : "stacked";
+  const file = wide ? "settling-wide" : "settling";
+  settlingPlayer.setMedia("assets/dense/" + shelf + "/" + file, preservePosition);
+}
+
+function selectShelf(key) {
+  shelf = key;
+  const scene = shelfScenes[key];
+  const folder = "assets/dense/" + key + "/";
+  for (const button of all("[data-shelf]")) button.setAttribute("aria-pressed", String(button.dataset.shelf === key));
+  orbitPlayer.setMedia(folder + "orbit");
+  updateSettlingLayout(false);
+  one("#dense-orbit").setAttribute("aria-label", "360-degree orbit of the reconstructed " + scene.count + "-object scene");
+  one("#dense-settling").setAttribute("aria-label", "Synchronized settling of the " + scene.count + "-object scene before and after physical optimization");
+  for (const link of all("[data-view]")) {
+    const number = Number(link.dataset.view);
+    const src = folder + "view-" + number + ".webp";
+    link.href = src;
+    const image = one("img", link);
+    image.src = src;
+    image.alt = scene.views[number - 1];
+  }
+}
+
+for (const button of all("[data-shelf]")) {
+  button.addEventListener("click", () => {
+    if (shelf === button.dataset.shelf) return;
+    selectShelf(button.dataset.shelf);
+    one("#shelf-status").textContent = "Showing the " + shelfScenes[shelf].count + "-object scene.";
+  });
+}
+tabletComparison.addEventListener("change", () => updateSettlingLayout(true));
+landscape.addEventListener("change", () => updateSettlingLayout(true));
+document.addEventListener("fullscreenchange", () => updateSettlingLayout(true));
+selectShelf(shelf);
+
+for (const link of all("[data-view]")) {
+  link.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    one("#reference-title").textContent = "Reference view " + link.dataset.view + " · " + shelfScenes[shelf].count + " objects";
+    const enlarged = one("#enlarged-view");
+    enlarged.src = link.href;
+    enlarged.alt = one("img", link).alt;
+    openDialog(one("#reference-dialog"));
   });
 }
