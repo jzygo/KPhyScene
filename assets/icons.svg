@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mark" viewBox="0 0 44 44">
+    <path d="m3.5 12 17.6-9 18.6 9.2v19.2l-17.9 9.3L3.5 31.4z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="m4.5 12.6 17.3 8.8 17-8.6M21.8 21.4v18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="m11.5 17.8 10.3 5.3v14.1l-10.3-5.4z" fill="#bd5138"/>
+    <path d="m22 22 9.9-4.9v12.6l-9.9 5z" fill="currentColor" opacity=".17"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.4c0-.7.7-1.1 1.3-.8l11 6.6a.9.9 0 0 1 0 1.6l-11 6.6c-.6.3-1.3-.1-1.3-.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7.5 5v14M16.5 5v14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2.5 8 9.5-5 9.5 5-9.5 5zM3 12l9 4.8 9-4.8M3 16.3l9 4.7 9-4.7"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M5 2.8h8.8l5.4 5.4v13H5zM13 3v6h5.7M8.5 13h7M8.5 16.6H14"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7.5 7-5 5 5 5m9-10 5 5-5 5m-3.1-13L10.3 20"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-4.8L21 7v10l-9 4.8L3 17zM3.5 7.2 12 12l8.5-4.8M12 12v9"/></symbol>
+  <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.6" rx="8.3" ry="3.3"/><path d="M3.7 5.6v12.6c0 1.9 3.7 3.4 8.3 3.4s8.3-1.5 8.3-3.4V5.6M3.8 12c0 1.9 3.7 3.4 8.2 3.4s8.2-1.5 8.2-3.4"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/></symbol>
+  <symbol id="kitchen" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.8" rx="2"/><path d="M3.5 9h17M6.7 6.6h.1m3.1 0h.1m3.1 0h.1M7 12h10v5H7z"/></symbol>
+  <symbol id="study" viewBox="0 0 24 24"><path d="M2.5 14h19M5 14v6m14-6v6M6 13l2.3-6.2L12 4m.3 0 3 4-4.8 2.1-1.8-2.5z"/></symbol>
+  <symbol id="bedroom" viewBox="0 0 24 24"><path d="M2.7 17.8V8.5m18.6 9.3v-6.1H3m1.6-.1V5.5h14.8v6.1M3 16h18M7.4 9h2.8m3.6 0h2.8"/></symbol>
+  <symbol id="bathroom" viewBox="0 0 24 24"><path d="M2 12.6h20m-19 0 1 4.6c.2.9 1 1.5 2 1.5h12c1 0 1.8-.6 2-1.5l1-4.6M5 12.4V6.5a2.5 2.5 0 0 1 5 0M6 18.7l-.8 2m12.8-2 .8 2"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6.2C9.4 4.3 5.8 4 2.5 4.6v14c3.3-.6 6.9-.3 9.5 1.6 2.6-1.9 6.2-2.2 9.5-1.6v-14c-3.3-.6-6.9-.3-9.5 1.6Zm0 0v14"/></symbol>
+  <symbol id="pivot" viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.7"/><path d="m7.8 15 9.6-11.1M9.2 17H21M12.2 10.4a8 8 0 0 1 3.1 6.1"/></symbol>
+</svg>
