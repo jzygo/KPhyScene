@@ -5,8 +5,8 @@
 [![Paper](https://img.shields.io/badge/Paper-Release%20Soon-b31b1b.svg)](#release-status)
 [![Project Page](https://img.shields.io/badge/Project%20Page-KPhyScene-blue.svg)](https://jzygo.github.io/KPhyScene-website/)
 [![Models](https://img.shields.io/badge/Models-Release%20Soon-orange.svg)](#pretrained-checkpoints)
-[![UniArticulation-136K](https://img.shields.io/badge/Dataset-UniArticulation--136K%20%28Release%20Soon%29-green.svg)](#datasets)
-[![ArticulateRoom-20K](https://img.shields.io/badge/Dataset-ArticulateRoom--20K%20%28Release%20Soon%29-green.svg)](#datasets)
+[![UniArticulation-136K](https://img.shields.io/badge/Dataset-UniArticulation--136K-green.svg?logo=huggingface)](https://huggingface.co/datasets/jzygo/UniArticulation-136K)
+[![ArticulateRoom-20K](https://img.shields.io/badge/Dataset-ArticulateRoom--20K-green.svg?logo=huggingface)](https://huggingface.co/datasets/jzygo/ArticulateRoom-20K)
 
 *Official implementation of **KPhyScene**, a unified framework for generating physically stable, assembled 3D scenes with joint-level kinematic annotations from single-view or multi-view indoor images.*
 
@@ -16,7 +16,7 @@
 
 ## Overview
 
-Flexible reconstruction and generation of high-fidelity 3D scenes that support fine-grained interaction are becoming increasingly important for embodied intelligence. Existing methods for assembled scene generation mostly treat each object as a single rigid body. Limited geometric quality in their generated meshes degrades downstream part segmentation and kinematic inference, while dataset biases lead existing articulation models to predict spurious joints for rigid objects. We present KPhyScene, a framework that generates assembled 3D scenes with joint-level kinematic annotations from indoor scene images and camera parameters. Its core idea is to improve generated geometry for downstream articulation inference, redesign part segmentation, and integrate topology and geometric priors into joint decoding. First, KPhyScene decouples global translation from local rotation and scale, and incorporates multi-view visual and 3D geometric conditions to improve layout accuracy and object geometry. Optimization under physical constraints further improves simulation stability. Second, we introduce a topology-driven part segmentation paradigm based on a geodesic graph neural network, and inject topological information into articulation generation to improve movable-part segmentation and kinematic parameter prediction. Third, we introduce a large-scale dataset comprising 136,232 distinct objects with complete kinematic annotations and approximately 20,000 interactive scenes. Experiments demonstrate that KPhyScene outperforms existing open-source baselines across scene generation, part segmentation, and articulation inference. Our code and datasets will be publicly released to provide an effective and open baseline for interactive 3D scene generation.
+Flexible reconstruction and generation of high-fidelity 3D scenes that support fine-grained interaction are becoming increasingly important for embodied intelligence. Existing methods for assembled scene generation mostly treat each object as a single rigid body. Limited geometric quality in their generated meshes degrades downstream part segmentation and kinematic inference, while dataset biases lead existing articulation models to predict spurious joints for rigid objects. We present KPhyScene, a framework that generates assembled 3D scenes with joint-level kinematic annotations from indoor scene images and camera parameters. Its core idea is to improve generated geometry for downstream articulation inference, redesign part segmentation, and integrate topology and geometric priors into joint decoding. First, KPhyScene decouples global translation from local rotation and scale, and incorporates multi-view visual and 3D geometric conditions to improve layout accuracy and object geometry. Optimization under physical constraints further improves simulation stability. Second, we introduce a topology-driven part segmentation paradigm based on a geodesic graph neural network, and inject topological information into articulation generation to improve movable-part segmentation and kinematic parameter prediction. Third, we introduce a large-scale dataset comprising 136,232 distinct objects with complete kinematic annotations and approximately 20,000 interactive scenes. Experiments demonstrate that KPhyScene outperforms existing open-source baselines across scene generation, part segmentation, and articulation inference. Our publicly available code and datasets provide an effective and open baseline for interactive 3D scene generation.
 
 ![KPhyScene pipeline with global object localization, object generation, part segmentation and kinematic decoding, and scene placement optimization](assets/readme/pipeline.png)
 
@@ -28,7 +28,8 @@ Flexible reconstruction and generation of high-fidelity 3D scenes that support f
 - [ ] **Paper (arXiv / PDF)** — *Release Soon*
 - [x] **[Project Page](https://jzygo.github.io/KPhyScene-website/)**
 - [ ] **Pretrained Model Checkpoints** — *Release Soon*
-- [ ] **Datasets (`UniArticulation-136K` & `ArticulateRoom-20K`)** — *Release Soon*
+- [x] **[UniArticulation-136K](https://huggingface.co/datasets/jzygo/UniArticulation-136K)** — object dataset
+- [x] **[ArticulateRoom-20K](https://huggingface.co/datasets/jzygo/ArticulateRoom-20K)** — scene dataset
 
 ---
 
@@ -331,12 +332,12 @@ PYTHONPATH=src python -m pipeline.evaluation.compare \
 
 ## Datasets
 
-> **Status: Release Soon.** Both datasets will be publicly released together with full annotation schemas, splits, and data loaders.
+Both datasets are available on Hugging Face. Sign in and accept the access conditions on each dataset page to download its files.
 
-| Dataset | Scale | Contents | Status |
+| Dataset | Scale | Contents | Access |
 | :--- | :--- | :--- | :---: |
-| **UniArticulation-136K** | **136,232 objects**, **281 categories**, **230,932 movable joints** (1.7 joints/object) | Articulated and static rigid 3D objects with complete surface-part partitions, kinematic trees, joint types/axes/pivots/ranges. Comprises **17.62%** newly synthesized (24,000 parameterized assets across 30 categories), **25.22%** curated, and **57.16%** newly annotated & motion-verified objects. | Release Soon |
-| **ArticulateRoom-20K** | **~20,000 interactive indoor scenes** | Procedurally assembled rooms built from UniArticulation-136K with disjoint train/test object assets, aligned multi-view RGB, instance masks, metric depth, camera parameters, object kinematics, and direct support/containment relations. | Release Soon |
+| **UniArticulation-136K** | **136,232 objects**, **281 categories**, **230,932 movable joints** (1.7 joints/object) | Articulated and static rigid 3D objects with complete surface-part partitions, kinematic trees, joint types/axes/pivots/ranges. Comprises **17.62%** newly synthesized (24,000 parameterized assets across 30 categories), **25.22%** curated, and **57.16%** newly annotated & motion-verified objects. | [Hugging Face](https://huggingface.co/datasets/jzygo/UniArticulation-136K) |
+| **ArticulateRoom-20K** | **~20,000 interactive indoor scenes** | Procedurally assembled rooms built from UniArticulation-136K with disjoint train/test object assets, aligned multi-view RGB, instance masks, metric depth, camera parameters, object kinematics, and direct support/containment relations. | [Hugging Face](https://huggingface.co/datasets/jzygo/ArticulateRoom-20K) |
 
 ---
 
